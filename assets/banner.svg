@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" role="img" aria-label="ArabicEval: evaluation for Arabic language models">
+  <defs><pattern id="k" width="76" height="76" patternUnits="userSpaceOnUse"><g fill="none" stroke="#24382f" stroke-width="1.5">
+    <rect x="16" y="16" width="44" height="44"/><rect x="16" y="16" width="44" height="44" transform="rotate(45 38 38)"/></g></pattern></defs>
+  <rect width="1200" height="300" fill="#10201a"/><rect x="760" width="440" height="300" fill="url(#k)"/>
+  <g transform="translate(72 86)"><g fill="none" stroke="#d8c48a" stroke-width="5" stroke-linejoin="round">
+    <rect x="33" y="33" width="62" height="62"/><rect x="33" y="33" width="62" height="62" transform="rotate(45 64 64)"/></g>
+    <path d="M48 65l12 12 22-26" fill="none" stroke="#3fae83" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <text x="236" y="150" font-family="Georgia,'Times New Roman',serif" font-size="68" fill="#f3efe2">ArabicEval</text>
+  <text x="238" y="196" font-family="'Segoe UI',Helvetica,Arial,sans-serif" font-size="25" fill="#a3b5aa">Measure language models on Arabic, with intervals</text>
+</svg>
