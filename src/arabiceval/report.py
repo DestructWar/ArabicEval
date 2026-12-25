@@ -57,11 +57,15 @@ def _interval_chart(blocks: dict[str, dict[str, Any]]) -> str:
     def x(value: float) -> float:
         return left + value * width
 
-    parts = [f'<svg viewBox="0 0 {left + width + 90} {height}" role="img" width="100%" style="min-width:640px" '
-             f'aria-label="Score with 95% interval by category">']
+    parts = [
+        f'<svg viewBox="0 0 {left + width + 90} {height}" role="img" width="100%" style="min-width:640px" '
+        f'aria-label="Score with 95% interval by category">'
+    ]
     for tick in (0, 0.25, 0.5, 0.75, 1):
-        parts.append(f'<line x1="{x(tick)}" x2="{x(tick)}" y1="6" y2="{height - 26}" stroke="var(--line)"/>'
-                     f'<text class="dim" x="{x(tick)}" y="{height - 8}" text-anchor="middle">{tick * 100:.0f}%</text>')
+        parts.append(
+            f'<line x1="{x(tick)}" x2="{x(tick)}" y1="6" y2="{height - 26}" stroke="var(--line)"/>'
+            f'<text class="dim" x="{x(tick)}" y="{height - 8}" text-anchor="middle">{tick * 100:.0f}%</text>'
+        )
     for index, (key, block) in enumerate(blocks.items()):
         y = row * index + 22
         name = CATEGORIES.get(key, key)
@@ -72,7 +76,8 @@ def _interval_chart(blocks: dict[str, dict[str, Any]]) -> str:
             f'<line x1="{x(block["score_low"]):.1f}" x2="{x(block["score_high"]):.1f}" y1="{y}" y2="{y}" '
             f'stroke="var(--mark)" stroke-width="2" stroke-linecap="round"/><circle cx="{x(block["score"]):.1f}" cy="{y}" '
             f'r="5" fill="var(--mark)" stroke="var(--card)" stroke-width="2"/>'
-            f'<text x="{left + width + 14}" y="{y + 4}">{pct(block["score"])}</text></g>')
+            f'<text x="{left + width + 14}" y="{y + 4}">{pct(block["score"])}</text></g>'
+        )
     return "".join(parts) + "</svg>"
 
 
@@ -80,12 +85,18 @@ def run_report(run: dict[str, Any]) -> str:
     summary = run["summary"]
     overall = summary["overall"]
     model = escape(str(run["model"]))
-    body = [f"<h1>{model}</h1><p class=sub>{escape(run['split'])} split · dataset {escape(run['dataset'][:12])} · "
-            f"{escape(run['created'])} · ArabicEval {escape(run['version'])}</p>"]
+    body = [
+        f"<h1>{model}</h1><p class=sub>{escape(run['split'])} split · dataset {escape(run['dataset'][:12])} · "
+        f"{escape(run['created'])} · ArabicEval {escape(run['version'])}</p>"
+    ]
     if overall:
-        stats = [("Macro score", pct(summary["macro_score"])), ("Pass rate", pct(overall["pass_rate"])),
-                 ("Pass rate, 95% interval", f"{pct(overall['pass_low'])} – {pct(overall['pass_high'])}"),
-                 ("Items scored", str(overall["items"])), ("Provider errors", str(summary["errors"]))]
+        stats = [
+            ("Macro score", pct(summary["macro_score"])),
+            ("Pass rate", pct(overall["pass_rate"])),
+            ("Pass rate, 95% interval", f"{pct(overall['pass_low'])} – {pct(overall['pass_high'])}"),
+            ("Items scored", str(overall["items"])),
+            ("Provider errors", str(summary["errors"])),
+        ]
         if overall["consistency"] is not None:
             stats.append(("Consistency", pct(overall["consistency"])))
         body.append('<div class="card stats">' + "".join(f"<div><b>{v}</b><span>{k}</span></div>" for k, v in stats))
@@ -94,20 +105,24 @@ def run_report(run: dict[str, Any]) -> str:
         body.append('<div class="card">No item could be scored: every request failed.</div>')
     present = sorted({r["category"] for r in run["results"]})
     options = "".join(f'<option value="{escape(c)}">{escape(CATEGORIES.get(c, c))}</option>' for c in present)
-    body.append(f'<h2>Items</h2><p><label>Category <select id="cat"><option value="">All</option>{options}</select></label>'
-                '<label>Result <select id="verdict"><option value="">All</option><option value="pass">Passed</option>'
-                '<option value="fail">Failed</option><option value="error">Error</option></select></label></p>'
-                '<div class="card"><table id="items"><thead><tr><th>Item</th><th>Response</th><th class=n>Score</th>'
-                "<th>Result</th></tr></thead><tbody>")
+    body.append(
+        f'<h2>Items</h2><p><label>Category <select id="cat"><option value="">All</option>{options}</select></label>'
+        '<label>Result <select id="verdict"><option value="">All</option><option value="pass">Passed</option>'
+        '<option value="fail">Failed</option><option value="error">Error</option></select></label></p>'
+        '<div class="card"><table id="items"><thead><tr><th>Item</th><th>Response</th><th class=n>Score</th>'
+        "<th>Result</th></tr></thead><tbody>"
+    )
     for r in run["results"]:
         verdict = "error" if "error" in r else "pass" if r["passed"] else "fail"
         note = str(r.get("error") or r.get("detail", ""))
         text = r["responses"][0] if r["responses"] else ""
         shown = text if len(text) <= 600 else text[:600] + "…"
         mark = {"pass": "✓ passed", "fail": "✗ failed", "error": "! error"}[verdict]
-        body.append(f'<tr data-cat="{escape(r["category"])}" data-verdict="{verdict}"><td>{escape(r["id"])}</td>'
-                    f'<td class=t dir=auto>{escape(shown)}</td><td class=n>{pct(r.get("score"))}</td>'
-                    f'<td class="{"" if verdict == "pass" else "fail"}">{mark}<br><small>{escape(note)}</small></td></tr>')
+        body.append(
+            f'<tr data-cat="{escape(r["category"])}" data-verdict="{verdict}"><td>{escape(r["id"])}</td>'
+            f"<td class=t dir=auto>{escape(shown)}</td><td class=n>{pct(r.get('score'))}</td>"
+            f'<td class="{"" if verdict == "pass" else "fail"}">{mark}<br><small>{escape(note)}</small></td></tr>'
+        )
     body.append("</tbody></table></div>")
     return _page(f"ArabicEval: {run['model']}", "".join(body), _FILTER)
 
@@ -117,7 +132,9 @@ def compare_report(result: dict[str, Any]) -> str:
     rows += [(CATEGORIES[c], b, b["p_adjusted"]) for c, b in result["categories"].items()]
     cells = "".join(
         f"<tr><td>{escape(n)}</td><td class=n>{b['items']}</td><td class=n>{pct(b['a'])}</td><td class=n>{pct(b['b'])}</td>"
-        f"<td class=n>{b['difference'] * 100:+.1f}</td><td class=n>{p:.4f}</td></tr>" for n, b, p in rows)
+        f"<td class=n>{b['difference'] * 100:+.1f}</td><td class=n>{p:.4f}</td></tr>"
+        for n, b, p in rows
+    )
 
     def listing(title: str, ids: list[str]) -> str:
         return f"<h2>{title} ({len(ids)})</h2><div class=card>{escape(', '.join(ids)) or 'None'}</div>"
@@ -127,7 +144,8 @@ def compare_report(result: dict[str, Any]) -> str:
         f"{result['excluded']} items excluded because a provider failed.</p><div class=card><table><thead><tr><th>Category</th>"
         "<th class=n>Items</th><th class=n>A</th><th class=n>B</th><th class=n>B − A (points)</th><th class=n>p-value</th></tr>"
         f"</thead><tbody>{cells}</tbody></table></div><p class=sub>Paired permutation test. Category p-values are "
-        f"Holm-adjusted.</p>{listing('Regressions', result['regressions'])}{listing('Improvements', result['improvements'])}")
+        f"Holm-adjusted.</p>{listing('Regressions', result['regressions'])}{listing('Improvements', result['improvements'])}"
+    )
     return _page(f"{result['a']} vs {result['b']}", body)
 
 
@@ -138,10 +156,17 @@ def leaderboard_table(rows: list[dict[str, Any]]) -> tuple[list[str], list[list[
     table = []
     for r in rows:
         o = r["overall"]
-        table.append([str(r["rank"]), r["model"], pct(r["macro_score"]), pct(o["pass_rate"]),
-                      f"{pct(o['pass_low'])} – {pct(o['pass_high'])}",
-                      "–" if r["p_vs_first"] is None else f"{r['p_vs_first']:.4f}",
-                      *(pct(r["categories"].get(c, {}).get("score")) for c in categories)])
+        table.append(
+            [
+                str(r["rank"]),
+                r["model"],
+                pct(r["macro_score"]),
+                pct(o["pass_rate"]),
+                f"{pct(o['pass_low'])} – {pct(o['pass_high'])}",
+                "–" if r["p_vs_first"] is None else f"{r['p_vs_first']:.4f}",
+                *(pct(r["categories"].get(c, {}).get("score")) for c in categories),
+            ]
+        )
     return header, table
 
 
@@ -155,5 +180,8 @@ def leaderboard_html(rows: list[dict[str, Any]]) -> str:
     header, table = leaderboard_table(rows)
     head = "".join(f"<th>{escape(h)}</th>" for h in header)
     cells = "".join("<tr>" + "".join(f"<td>{escape(c)}</td>" for c in row) + "</tr>" for row in table)
-    return _page("ArabicEval leaderboard", "<h1>Leaderboard</h1><p class=sub>Test split, ranked by the mean of category "
-                 f"scores.</p><div class=card><table><thead><tr>{head}</tr></thead><tbody>{cells}</tbody></table></div>")
+    return _page(
+        "ArabicEval leaderboard",
+        "<h1>Leaderboard</h1><p class=sub>Test split, ranked by the mean of category "
+        f"scores.</p><div class=card><table><thead><tr>{head}</tr></thead><tbody>{cells}</tbody></table></div>",
+    )

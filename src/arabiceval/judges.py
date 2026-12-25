@@ -37,11 +37,11 @@ def panel(item: Item, answer: str, judges: Sequence[Provider], evaluated: str) -
     question = f"{item.context}\n{item.prompt}".strip()
     ratings: dict[str, int | None] = {}
     for judge in judges:
-        text = judge.complete(item, _PROMPT.format(question=question, reference=reference, answer=answer),
-                              temperature=0.0, seed=0)
+        text = judge.complete(
+            item, _PROMPT.format(question=question, reference=reference, answer=answer), temperature=0.0, seed=0
+        )
         found = _RATING.findall(fold_digits(text))
         ratings[judge.label] = int(found[0]) if len(found) == 1 else None
     valid = [r for r in ratings.values() if r is not None]
     disagreement = len(valid) < 2 or max(valid) - min(valid) >= 2
-    return {"ratings": ratings, "median": statistics.median(valid) if len(valid) >= 2 else None,
-            "needs_human": disagreement}
+    return {"ratings": ratings, "median": statistics.median(valid) if len(valid) >= 2 else None, "needs_human": disagreement}

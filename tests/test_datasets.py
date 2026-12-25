@@ -8,8 +8,16 @@ from arabiceval.schema import CATEGORIES, DatasetError, parse_item
 from arabiceval.scoring import score
 from arabiceval.scoring.choice import LABELS
 
-BASE = {"id": "a", "category": "msa", "split": "dev", "prompt": "ما العاصمة؟", "scorer": "exact", "references": ["الرياض"],
-        "source": "t", "license": "CC0-1.0"}
+BASE = {
+    "id": "a",
+    "category": "msa",
+    "split": "dev",
+    "prompt": "ما العاصمة؟",
+    "scorer": "exact",
+    "references": ["الرياض"],
+    "source": "t",
+    "license": "CC0-1.0",
+}
 
 
 def test_builtin_dataset_covers_every_category_in_both_splits():
@@ -35,8 +43,11 @@ def test_builtin_reference_answers_pass_their_own_scorer():
 
 def test_builtin_context_alone_does_not_pass():
     """Copying the prompt must not earn credit for free-text questions."""
-    leaked = [i.id for i in load(builtin_paths()) if i.scorer in {"number", "abstain", "exact", "json"}
-              and score(i, render_prompt(i)).passed]
+    leaked = [
+        i.id
+        for i in load(builtin_paths())
+        if i.scorer in {"number", "abstain", "exact", "json"} and score(i, render_prompt(i)).passed
+    ]
     assert leaked == []
 
 
@@ -49,12 +60,19 @@ def test_formats_are_equivalent(tmp_path):
     assert len(prints) == 1
 
 
-@pytest.mark.parametrize(("change", "message"), [
-    ({"category": "nope"}, "unknown category"), ({"references": []}, "at least one reference"),
-    ({"scorer": "choice", "choices": ["a", "b"], "answer": 2}, "index of a choice"),
-    ({"scorer": "choice", "choices": ["a", "b"], "answer": True}, "index of a choice"), ({"extra": 1}, "unknown fields"),
-    ({"license": ""}, "'license' is required"), ({"scorer": "json"}, "params.fields"), ({"answer": 1}, "only valid"),
-])
+@pytest.mark.parametrize(
+    ("change", "message"),
+    [
+        ({"category": "nope"}, "unknown category"),
+        ({"references": []}, "at least one reference"),
+        ({"scorer": "choice", "choices": ["a", "b"], "answer": 2}, "index of a choice"),
+        ({"scorer": "choice", "choices": ["a", "b"], "answer": True}, "index of a choice"),
+        ({"extra": 1}, "unknown fields"),
+        ({"license": ""}, "'license' is required"),
+        ({"scorer": "json"}, "params.fields"),
+        ({"answer": 1}, "only valid"),
+    ],
+)
 def test_invalid_items(change, message):
     with pytest.raises(DatasetError, match=message):
         parse_item({**BASE, **change})

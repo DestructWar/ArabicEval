@@ -24,7 +24,17 @@ SCORERS = ("choice", "exact", "contains", "number", "token_f1", "chrf", "constra
 MAX_TEXT = 20_000
 _NEEDS_REFERENCES = {"exact", "contains", "number", "token_f1", "chrf"}
 _KNOWN_FIELDS = {
-    "id", "category", "split", "prompt", "scorer", "references", "choices", "answer", "context", "params", "source",
+    "id",
+    "category",
+    "split",
+    "prompt",
+    "scorer",
+    "references",
+    "choices",
+    "answer",
+    "context",
+    "params",
+    "source",
     "license",
 }
 

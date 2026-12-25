@@ -75,10 +75,13 @@ class OpenAIProvider:
         return f"openai:{self.model}"
 
     def complete(self, item: Item, prompt: str, *, temperature: float, seed: int) -> str:
-        body = {"model": self.model, "messages": [{"role": "user", "content": prompt}], "temperature": temperature,
-                "seed": seed}
-        data = post_json(f"{self.base_url}/chat/completions", body, key=os.environ.get(KEY_VARIABLE),
-                         timeout=self.timeout)
+        body = {
+            "model": self.model,
+            "messages": [{"role": "user", "content": prompt}],
+            "temperature": temperature,
+            "seed": seed,
+        }
+        data = post_json(f"{self.base_url}/chat/completions", body, key=os.environ.get(KEY_VARIABLE), timeout=self.timeout)
         try:
             return str(data["choices"][0]["message"]["content"] or "")
         except (KeyError, IndexError, TypeError):
@@ -94,8 +97,7 @@ class OllamaProvider:
         return f"ollama:{self.model}"
 
     def complete(self, item: Item, prompt: str, *, temperature: float, seed: int) -> str:
-        body = {"model": self.model, "prompt": prompt, "stream": False,
-                "options": {"temperature": temperature, "seed": seed}}
+        body = {"model": self.model, "prompt": prompt, "stream": False, "options": {"temperature": temperature, "seed": seed}}
         data = post_json(f"{self.base_url}/api/generate", body, key=None, timeout=self.timeout)
         if not isinstance(data, dict) or not isinstance(data.get("response"), str):
             raise ProviderError("unexpected response shape")

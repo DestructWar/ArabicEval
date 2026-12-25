@@ -54,8 +54,7 @@ def paired_permutation(a: Sequence[float], b: Sequence[float], *, samples: int =
     if len(differences) <= 14:
         total = 1 << len(differences)
         hits = sum(
-            abs(math.fsum(d if mask >> i & 1 else -d for i, d in enumerate(differences))) >= observed
-            for mask in range(total)
+            abs(math.fsum(d if mask >> i & 1 else -d for i, d in enumerate(differences))) >= observed for mask in range(total)
         )
         return hits / total
     rng = random.Random(seed)
@@ -85,7 +84,5 @@ def weighted_kappa(a: Sequence[int], b: Sequence[int], *, categories: int) -> fl
     observed = math.fsum((x - y) ** 2 for x, y in zip(a, b, strict=True)) / n
     share_a = [a.count(k) / n for k in range(1, categories + 1)]
     share_b = [b.count(k) / n for k in range(1, categories + 1)]
-    expected = math.fsum(
-        share_a[i] * share_b[j] * (i - j) ** 2 for i in range(categories) for j in range(categories)
-    )
+    expected = math.fsum(share_a[i] * share_b[j] * (i - j) ** 2 for i in range(categories) for j in range(categories))
     return None if expected == 0 else 1 - observed / expected

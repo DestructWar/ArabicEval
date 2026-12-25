@@ -65,9 +65,7 @@ def _evaluate_item(item: Item, provider: Provider, settings: Settings) -> dict[s
     error = ""
     for repeat in range(settings.repeats):
         try:
-            responses.append(
-                provider.complete(item, prompt, temperature=settings.temperature, seed=settings.seed + repeat)
-            )
+            responses.append(provider.complete(item, prompt, temperature=settings.temperature, seed=settings.seed + repeat))
         except ProviderError as problem:
             error = str(problem)
             break
@@ -98,8 +96,12 @@ def summarize(rows: Iterable[dict[str, Any]]) -> dict[str, Any]:
         consistency = [r["consistency"] for r in subset if r["consistency"] is not None]
         return {
             "items": len(subset),
-            "score": interval.estimate, "score_low": interval.low, "score_high": interval.high,
-            "pass_rate": passed.estimate, "pass_low": passed.low, "pass_high": passed.high,
+            "score": interval.estimate,
+            "score_low": interval.low,
+            "score_high": interval.high,
+            "pass_rate": passed.estimate,
+            "pass_low": passed.low,
+            "pass_high": passed.high,
             "consistency": mean(consistency) if consistency else None,
         }
 

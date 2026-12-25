@@ -55,16 +55,24 @@ def cmd_run(args: argparse.Namespace) -> int:
     if args.judge:
         judges = [create(j, base_url=args.base_url, timeout=args.timeout) for j in args.judge]
         by_id = {i.id: i for i in items}
-        run["judges"] = {r["id"]: panel(by_id[r["id"]], r["responses"][0], judges, provider.label)
-                         for r in run["results"] if r["responses"]}
+        run["judges"] = {
+            r["id"]: panel(by_id[r["id"]], r["responses"][0], judges, provider.label) for r in run["results"] if r["responses"]
+        }
     save_run(run, args.out)
     summary = run["summary"]
     print(f"{run['model']} on the {args.split} split")
     if summary["overall"]:
         rows = [["Category", "Items", "Score", "95% interval", "Passed"]]
         for key, block in [*summary["categories"].items(), ("", summary["overall"])]:
-            rows.append([CATEGORIES.get(key, "All items"), str(block["items"]), pct(block["score"]),
-                         f"{pct(block['score_low'])} - {pct(block['score_high'])}", pct(block["pass_rate"])])
+            rows.append(
+                [
+                    CATEGORIES.get(key, "All items"),
+                    str(block["items"]),
+                    pct(block["score"]),
+                    f"{pct(block['score_low'])} - {pct(block['score_high'])}",
+                    pct(block["pass_rate"]),
+                ]
+            )
         _print_table(rows)
         print(f"Macro score {pct(summary['macro_score'])}")
     print(f"Wrote {args.out}")
@@ -82,8 +90,16 @@ def cmd_compare(args: argparse.Namespace) -> int:
     else:
         rows = [["Category", "Items", "A", "B", "Difference", "p"]]
         for key, b in [*result["categories"].items(), ("", result["overall"])]:
-            rows.append([CATEGORIES.get(key, "All items"), str(b["items"]), pct(b["a"]), pct(b["b"]),
-                         f"{b['difference'] * 100:+.1f}", f"{b.get('p_adjusted', b['p_value']):.4f}"])
+            rows.append(
+                [
+                    CATEGORIES.get(key, "All items"),
+                    str(b["items"]),
+                    pct(b["a"]),
+                    pct(b["b"]),
+                    f"{b['difference'] * 100:+.1f}",
+                    f"{b.get('p_adjusted', b['p_value']):.4f}",
+                ]
+            )
         print(f"A = {result['a']}\nB = {result['b']}")
         _print_table(rows)
         print(f"{len(result['regressions'])} regressions, {len(result['improvements'])} improvements")
@@ -148,8 +164,13 @@ def build_parser() -> argparse.ArgumentParser:
         return command
 
     def dataset(command: argparse.ArgumentParser) -> None:
-        command.add_argument("--dataset", type=Path, action="append", metavar="FILE",
-                             help="JSONL, JSON or CSV file; repeatable (default: the bundled dataset)")
+        command.add_argument(
+            "--dataset",
+            type=Path,
+            action="append",
+            metavar="FILE",
+            help="JSONL, JSON or CSV file; repeatable (default: the bundled dataset)",
+        )
 
     run = add("run", "Evaluate a model and save the run.", cmd_run)
     run.add_argument("--model", required=True, help="baseline:NAME, replay:FILE, ollama:NAME or openai:NAME")

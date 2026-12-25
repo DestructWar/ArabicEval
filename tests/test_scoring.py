@@ -21,9 +21,16 @@ def test_normalize_folds_spelling_variants():
     assert light("كُتِبَ\u200f") == "كُتِبَ"
 
 
-@pytest.mark.parametrize(("text", "expected"), [
-    ("النتيجة ١٬٢٣٤٫٥", [1234.5]), ("1,234 ثم 5", [1234, 5]), ("3, 7", [3, 7]), ("لا شيء", []), ("-٤", [-4]),
-])
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("النتيجة ١٬٢٣٤٫٥", [1234.5]),
+        ("1,234 ثم 5", [1234, 5]),
+        ("3, 7", [3, 7]),
+        ("لا شيء", []),
+        ("-٤", [-4]),
+    ],
+)
 def test_numbers(text, expected):
     assert numbers(text) == expected
 
@@ -34,11 +41,26 @@ def test_arabic_ratio():
     assert arabic_ratio("اب ab") == 0.5
 
 
-@pytest.mark.parametrize(("response", "expected"), [
-    ("ب", 1), ("ب) الصبر", 1), ("(ج)", 2), ("الإجابة الصحيحة هي: ب", 1), ("**ب**", 1), ("الصبر", 1), ("B", 1),
-    ("The answer is C.", 2), ("أعتقد أنه الصبر", 1), ("الخوف أو الصبر", None), ("لا أدري", None), ("د", None),
-    ("و", None), ("أ أو ب", None), ("الخيار أ أو الخيار ب", None),
-])
+@pytest.mark.parametrize(
+    ("response", "expected"),
+    [
+        ("ب", 1),
+        ("ب) الصبر", 1),
+        ("(ج)", 2),
+        ("الإجابة الصحيحة هي: ب", 1),
+        ("**ب**", 1),
+        ("الصبر", 1),
+        ("B", 1),
+        ("The answer is C.", 2),
+        ("أعتقد أنه الصبر", 1),
+        ("الخوف أو الصبر", None),
+        ("لا أدري", None),
+        ("د", None),
+        ("و", None),
+        ("أ أو ب", None),
+        ("الخيار أ أو الخيار ب", None),
+    ],
+)
 def test_extract_choice(response, expected):
     if response == "أ أو ب":
         # Ambiguous prose starting with a label must not count as that label once a choice text is absent.

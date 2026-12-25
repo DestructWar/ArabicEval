@@ -36,7 +36,8 @@ class Session:
         done = {(r["id"], r["model"]) for r in read_ratings(output) if r["rater"] == rater}
         self.queue = [
             (by_id[row["id"]], run["model"], row["responses"][0])
-            for run in runs for row in run["results"]
+            for run in runs
+            for row in run["results"]
             if row["responses"] and row["id"] in by_id and (row["id"], run["model"]) not in done
         ]
         random.Random(rater).shuffle(self.queue)
@@ -48,15 +49,21 @@ class Session:
             item, _, response = self.queue[0]
             scales = "".join(
                 f"<fieldset><legend>{label}</legend>"
-                + "".join(f'<label><input type=radio name={key} value={n} required> {n}</label>' for n in range(1, 6))
-                + "</fieldset>" for key, label in CRITERIA.items())
-            body = (f"<small>المتبقي: {len(self.queue)}</small><h2>السؤال</h2><div class=b dir=auto>"
-                    f"{escape(render_prompt(item))}</div><h2>الإجابة</h2><div class=b dir=auto>{escape(response)}</div>"
-                    f"<form method=post><input type=hidden name=token value={self.token}>"
-                    f"<input type=hidden name=remaining value={len(self.queue)}>{scales}<small>1 ضعيف، 5 ممتاز</small>"
-                    "<p><button>حفظ والتالي</button></p></form>")
-        return (f'<!DOCTYPE html><html lang=ar dir=rtl><meta charset=utf-8><meta name=viewport content="width=device-width">'
-                f"<title>ArabicEval</title><style>{_CSS}</style><main>{body}</main></html>")
+                + "".join(f"<label><input type=radio name={key} value={n} required> {n}</label>" for n in range(1, 6))
+                + "</fieldset>"
+                for key, label in CRITERIA.items()
+            )
+            body = (
+                f"<small>المتبقي: {len(self.queue)}</small><h2>السؤال</h2><div class=b dir=auto>"
+                f"{escape(render_prompt(item))}</div><h2>الإجابة</h2><div class=b dir=auto>{escape(response)}</div>"
+                f"<form method=post><input type=hidden name=token value={self.token}>"
+                f"<input type=hidden name=remaining value={len(self.queue)}>{scales}<small>1 ضعيف، 5 ممتاز</small>"
+                "<p><button>حفظ والتالي</button></p></form>"
+            )
+        return (
+            f'<!DOCTYPE html><html lang=ar dir=rtl><meta charset=utf-8><meta name=viewport content="width=device-width">'
+            f"<title>ArabicEval</title><style>{_CSS}</style><main>{body}</main></html>"
+        )
 
     def submit(self, form: dict[str, str]) -> bool:
         """Record one rating. Rejects bad tokens, bad values and double submissions."""
@@ -86,8 +93,10 @@ def make_server(session: Session, port: int) -> ThreadingHTTPServer:
                 self.send_header("Location", location)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(data)))
-            self.send_header("Content-Security-Policy",
-                             "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'")
+            self.send_header(
+                "Content-Security-Policy",
+                "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
+            )
             self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(data)
@@ -126,16 +135,24 @@ def read_ratings(path: Path) -> list[dict[str, Any]]:
 
 def summarize_ratings(rows: Sequence[dict[str, Any]]) -> dict[str, Any]:
     """Mean rating per model, plus agreement for every pair of raters with shared responses."""
-    models = {m: {k: mean([r[k] for r in rows if r["model"] == m]) for k in CRITERIA}
-              for m in sorted({r["model"] for r in rows})}
+    models = {
+        m: {k: mean([r[k] for r in rows if r["model"] == m]) for k in CRITERIA} for m in sorted({r["model"] for r in rows})
+    }
     raters = sorted({r["rater"] for r in rows})
     table = {(r["rater"], r["id"], r["model"]): r for r in rows}
     pairs = []
     for i, a in enumerate(raters):
-        for b in raters[i + 1:]:
+        for b in raters[i + 1 :]:
             shared = [(x, table[(b, *key[1:])]) for key, x in table.items() if key[0] == a and (b, *key[1:]) in table]
             if shared:
-                pairs.append({"raters": [a, b], "responses": len(shared), "kappa": {
-                    k: weighted_kappa([x[k] for x, _ in shared], [y[k] for _, y in shared], categories=5)
-                    for k in CRITERIA}})
+                pairs.append(
+                    {
+                        "raters": [a, b],
+                        "responses": len(shared),
+                        "kappa": {
+                            k: weighted_kappa([x[k] for x, _ in shared], [y[k] for _, y in shared], categories=5)
+                            for k in CRITERIA
+                        },
+                    }
+                )
     return {"ratings": len(rows), "models": models, "agreement": pairs}
