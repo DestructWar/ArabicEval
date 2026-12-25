@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "arabiceval"
+version = "0.1.0"
+description = "Evaluate language models on Arabic: Modern Standard, Saudi and Hijazi."
+readme = "README.md"
+requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE", "LICENSE-DATA"]
+authors = [{ name = "DominionWar" }]
+keywords = ["arabic", "nlp", "llm", "evaluation", "benchmark"]
+classifiers = ["Development Status :: 4 - Beta", "Programming Language :: Python :: 3", "Topic :: Text Processing :: Linguistic"]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["mypy>=1.18", "pytest>=8.4", "pytest-cov>=6", "ruff>=0.14"]
+
+[project.scripts]
+arabiceval = "arabiceval.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/arabiceval"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 128
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "S", "RUF", "SIM"]
+ignore = ["RUF001", "RUF002", "RUF003", "S310", "S311", "S105"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+
+[tool.mypy]
+strict = true
+packages = ["arabiceval"]
+mypy_path = "src"

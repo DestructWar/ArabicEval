@@ -1,0 +1,3 @@
+id,category,split,prompt,scorer,choices,answer,references,params,source,license
+my-01,msa,dev,ما ضد كلمة «الظلام»؟,choice,النور|الليل|الظل,0,,,Example,CC0-1.0
+my-02,reasoning,dev,كم يساوي 17 + 25؟,number,,,42,"{""tolerance"": 0}",Example,CC0-1.0
